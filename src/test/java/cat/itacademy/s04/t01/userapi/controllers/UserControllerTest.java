@@ -3,6 +3,8 @@ package cat.itacademy.s04.t01.userapi.controllers;
 import cat.itacademy.s04.t01.userapi.model.User;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.JsonNode;
@@ -16,7 +18,8 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(UserController.class)
+@SpringBootTest
+@AutoConfigureMockMvc
 class UserControllerTest {
     @Autowired
     private MockMvc mockMvc;
@@ -40,7 +43,7 @@ class UserControllerTest {
         mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(user)))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").exists())
                 .andExpect(jsonPath("$.name").value("Ada Lovelace"))
                 .andExpect(jsonPath("$.email").value("ada@example.com"));
@@ -48,7 +51,7 @@ class UserControllerTest {
 
     @Test
     void getUserById_returnsCorrectUser() throws Exception {
-        User user = new User("Ada Lovelace", "ada@example.com");
+        User user = new User("Ada Lovelace2", "ada2@example.com");
 
         String response = mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -64,8 +67,8 @@ class UserControllerTest {
         mockMvc.perform(get("/users/" + id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id))
-                .andExpect(jsonPath("$.name").value("Ada Lovelace"))
-                .andExpect(jsonPath("$.email").value("ada@example.com"));
+                .andExpect(jsonPath("$.name").value("Ada Lovelace2"))
+                .andExpect(jsonPath("$.email").value("ada2@example.com"));
     }
 
     @Test
@@ -80,7 +83,7 @@ class UserControllerTest {
     void getUsers_withNameParam_returnsFilteredUsers() throws Exception {
 
         User user1 = new User("John Doe", "john@example.com");
-        User user2 = new User("Ada Lovelace", "ada@example.com");
+        User user2 = new User("Paul Walker", "paul@example.com");
 
         mockMvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -90,9 +93,9 @@ class UserControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(user2)));
 
-        mockMvc.perform(get("/users?name=ada"))
+        mockMvc.perform(get("/users?name=pa"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].name").value("Ada Lovelace"));
+                .andExpect(jsonPath("$[0].name").value("Paul Walker"));
     }
 }
