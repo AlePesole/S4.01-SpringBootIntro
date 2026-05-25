@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/users")
@@ -15,8 +16,14 @@ public class UserController {
     private List<User> users = new ArrayList<>();
 
     @GetMapping
-    public List<User> getUsers() {
-        return users;
+    public List<User> getUsers(@RequestParam(required = false) String name ) {
+        if(name == null) {
+            return users;
+        }
+
+        return users.stream()
+                .filter(u -> u.getName().toLowerCase().contains(name.toLowerCase()))
+                .toList();
     }
 
     @PostMapping
